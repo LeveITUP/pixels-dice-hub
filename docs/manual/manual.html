@@ -35,6 +35,10 @@
   .cover-body .lead { font-size: 11.5pt; color: #334155; margin-bottom: 5mm; }
   .cover-body .toc { columns: 2; column-gap: 10mm; }
   .cover-body .meta { color: #64748b; font-size: 9pt; margin-top: 6mm; }
+  .cover-body .online { display: flex; align-items: center; gap: 6mm; margin-top: 7mm; padding: 4mm 5mm; border: 1px solid #e2e8f0; border-radius: 3mm; background: #f8fafc; }
+  .cover-body .online img { width: 26mm; height: 26mm; flex: none; }
+  .cover-body .online h3 { margin: 0 0 1.5mm; }
+  .cover-body .online p { margin: 0; font-size: 10pt; color: #334155; }
   .row { display: flex; gap: 4mm; align-items: flex-start; margin: 2mm 0 2.5mm; break-inside: avoid; page-break-inside: avoid; }
   .row.center { justify-content: center; }
   .text { flex: 1 1 70mm; min-width: 60mm; }
@@ -85,6 +89,14 @@
       <li>Settings: Wi-Fi &amp; web UI, themes, sleep, reset</li>
       <li>Advanced: guided rolls (calculator)</li>
     </ol>
+    <div class="online">
+      <img src="img/qr_site.svg" alt="QR code linking to pixelshub.levelitup.tech">
+      <div>
+        <h3>Online manual &amp; updates</h3>
+        <p>Scan the code or visit <strong>pixelshub.levelitup.tech</strong> for the latest version of this manual,
+           the web-UI guide, troubleshooting and firmware notes.</p>
+      </div>
+    </div>
     <p class="meta">Screenshots are taken from the hub itself in the default MIDNIGHT theme. Firmware 0.1.x.<br>
        Created by Mark @ LevelIT UP.</p>
   </div>
