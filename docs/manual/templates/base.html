@@ -12,7 +12,7 @@
 {%- set current = current_path | default(value="/") -%}
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
-  <a class="brand" href="{{ get_url(path="/") | safe }}">Pixels Dice Hub <span>manual</span></a>
+  <a class="brand" href="{{ get_url(path="/", trailing_slash=true) | safe }}">Pixels Dice Hub <span>manual</span></a>
   <a class="pdf" href="{{ get_url(path="pixels-dice-hub-manual.pdf") | safe }}">PDF</a>
 </header>
 <div class="layout">
@@ -23,7 +23,7 @@
       <ul>
         {%- for item in group.items %}
         {%- set active = item.path == current %}
-        <li{% if active %} class="active"{% endif %}><a href="{{ get_url(path=item.path) | safe }}">{{ item.title }}</a></li>
+        <li{% if active %} class="active"{% endif %}><a href="{{ get_url(path=item.path, trailing_slash=true) | safe }}">{{ item.title }}</a></li>
         {%- endfor %}
       </ul>
     </div>
@@ -42,13 +42,13 @@
     {%- endfor %}{%- endfor %}
     {%- if found %}
     <nav class="prev-next">
-      {% if prev %}<a class="prev" href="{{ get_url(path=prev.path) | safe }}">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a class="next" href="{{ get_url(path=next.path) | safe }}">{{ next.title }} →</a>{% endif %}
+      {% if prev %}<a class="prev" href="{{ get_url(path=prev.path, trailing_slash=true) | safe }}">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a class="next" href="{{ get_url(path=next.path, trailing_slash=true) | safe }}">{{ next.title }} →</a>{% endif %}
     </nav>
     {%- endif %}
     <footer>
       © {{ now() | date(format="%Y") }} {{ config.extra.author }} ·
-      <a href="{{ get_url(path="/license/") | safe }}">{{ config.extra.license }}</a> ·
+      <a href="{{ get_url(path="/license/", trailing_slash=true) | safe }}">{{ config.extra.license }}</a> ·
       <a href="https://github.com/LeveITUP/pixels-dice-hub">GitHub</a> ·
       firmware {{ config.extra.version }}
     </footer>

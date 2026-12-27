@@ -21,7 +21,7 @@ Roll a D20 against a target number.
 
 <div class="shots">
   <figure><img src="/img/20_calc_d20_config.png" alt="D20 check config"><figcaption>Configuration.</figcaption></figure>
-  <figure><img src="/img/20b_calc_d20_mod_target.png" alt="D20 check with modifier and target"><figcaption>MOD +5, DC 15.</figcaption></figure>
+  <figure><img src="/img/20b_calc_d20_mod_target.png" alt="D20 check with modifier and target"><figcaption>MOD +2, DC 10./figcaption></figure>
   <figure><img src="/img/21_calc_d20_waiting.png" alt="Waiting for a roll"><figcaption>Waiting for the D20.</figcaption></figure>
   <figure><img src="/img/22_calc_d20_result.png" alt="Check passed"><figcaption>Passed.</figcaption></figure>
   <figure><img src="/img/22b_calc_d20_fail.png" alt="Check failed"><figcaption>Failed.</figcaption></figure>
