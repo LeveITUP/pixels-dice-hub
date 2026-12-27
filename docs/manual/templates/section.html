@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }} – {{ config.title }}{% endblock %}
+{% block description %}{{ section.description | default(value=config.description) }}{% endblock %}
+{% block content %}
+<article>
+  {% if section.toc | length > 1 %}
+  <aside class="toc">
+    <strong>On this page</strong>
+    <ul>{% for h in section.toc %}<li><a href="#{{ h.id }}">{{ h.title }}</a></li>{% endfor %}</ul>
+  </aside>
+  {% endif %}
+  {{ section.content | safe }}
+</article>
+{% endblock %}

@@ -20,3 +20,7 @@ secrets.yaml
 *.stp
 __pycache__/
 /hardware/
+
+# Docs site
+/docs/manual/public/
+/docs/manual/.cf_account_id

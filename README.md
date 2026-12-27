@@ -79,7 +79,9 @@ names fail configuration rather than silently building for the wrong pinout.
 A printable A4 manual for the S3 touchscreen edition, with screenshots of every
 screen, lives in [docs/manual/pixels-dice-hub-manual.pdf](docs/manual/pixels-dice-hub-manual.pdf)
 (source: `docs/manual/manual.html`; render with headless Chromium
-`--print-to-pdf`).
+`--print-to-pdf`). The same content is published as a browsable site at
+<https://pixelshub.levelitup.tech>, built with Zola from `docs/manual/content/`;
+see [docs/manual/README.md](docs/manual/README.md) for building and deploying it.
 
 ## Planning artifacts
 
