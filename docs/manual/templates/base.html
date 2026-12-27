@@ -13,7 +13,10 @@
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
   <a class="brand" href="{{ get_url(path="/", trailing_slash=true) | safe }}">Pixels Dice Hub <span>manual</span></a>
-  <a class="pdf" href="{{ get_url(path="pixels-dice-hub-manual.pdf") | safe }}">PDF</a>
+  <div class="links">
+    <a class="gh" href="{{ config.extra.repo }}">Source on GitHub</a>
+    <a class="pdf" href="{{ get_url(path="pixels-dice-hub-manual.pdf") | safe }}">PDF</a>
+  </div>
 </header>
 <div class="layout">
   <nav class="sidebar">
@@ -49,7 +52,8 @@
     <footer>
       © {{ now() | date(format="%Y") }} {{ config.extra.author }} ·
       <a href="{{ get_url(path="/license/", trailing_slash=true) | safe }}">{{ config.extra.license }}</a> ·
-      <a href="https://github.com/LeveITUP/pixels-dice-hub">GitHub</a> ·
+      <a href="{{ config.extra.repo }}">Source on GitHub</a> ·
+      <a href="{{ config.extra.repo }}/issues">Report an issue</a> ·
       firmware {{ config.extra.version }}
     </footer>
   </main>

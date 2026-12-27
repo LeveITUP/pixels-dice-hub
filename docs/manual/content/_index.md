@@ -32,4 +32,15 @@ sort_by = "weight"
 
 See [Hardware](/hardware/) for details and the printable case.
 
+## Source code
+
+The Pixels Dice Hub is open source. Firmware (ESP-IDF / LVGL), the web UI, the CadQuery case model and this manual all
+live in one repository: **[github.com/LeveITUP/pixels-dice-hub](https://github.com/LeveITUP/pixels-dice-hub)**.
+
+- [Issues](https://github.com/LeveITUP/pixels-dice-hub/issues) — bug reports and feature requests
+- [`hardware/case/`](https://github.com/LeveITUP/pixels-dice-hub/tree/main/hardware/case) — case generator script
+- [`docs/manual/`](https://github.com/LeveITUP/pixels-dice-hub/tree/main/docs/manual) — this manual (corrections welcome)
+
+The firmware is MIT licensed; the manual is CC BY-NC 4.0 — see [License](/license/).
+
 > The screenshots in this manual are taken from the S3 AMOLED build. The C6 LCD build shows the same screens scaled to the smaller display.

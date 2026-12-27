@@ -35,3 +35,6 @@ The hub is asleep or powered off. Press the **BOOT** button (lever nub on the ca
 
 ## Everything is wrong — start over
 Settings → **FACTORY RESET** → confirm. This removes all paired dice and settings and restarts the hub.
+
+## Still stuck?
+Open an issue on GitHub at [github.com/LeveITUP/pixels-dice-hub/issues](https://github.com/LeveITUP/pixels-dice-hub/issues) with your board (S3 AMOLED, C6 LCD or headless ESP32), the die type involved and what you were doing when it went wrong.

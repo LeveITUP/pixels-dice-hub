@@ -19,7 +19,12 @@ secrets.yaml
 
 *.stp
 __pycache__/
-/hardware/
+# Case generator: keep the scripts, ignore the environment and exported geometry
+/hardware/case/.venv/
+/hardware/case/__pycache__/
+/hardware/case/*.stl
+/hardware/case/*.step
+/hardware/case/*.stp
 
 # Docs site
 /docs/manual/public/

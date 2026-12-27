@@ -12,6 +12,7 @@ external_links_target_blank = true
 author = "Mark @ LevelIT UP"
 version = "0.1.0"
 license = "CC BY-NC 4.0"
+repo = "https://github.com/LeveITUP/pixels-dice-hub"
 
 # Sidebar navigation; order here also drives the prev/next links.
 [[extra.nav]]
