@@ -134,23 +134,20 @@ void DiceModel::Ingest(const pixels::Advertisement &advertisement,
     const bool settled_face_changed =
         die.has_roll && die.face_index != advertisement.face_index;
     const pixels::RollState previous_state = advertised_roll_state_[index];
-    const bool previous_state_was_moving =
-        previous_state == pixels::RollState::kHandling ||
-        previous_state == pixels::RollState::kRolling ||
-        previous_state == pixels::RollState::kCrooked;
     const bool currently_moving =
         advertisement.roll_state == pixels::RollState::kHandling ||
         advertisement.roll_state == pixels::RollState::kRolling ||
         advertisement.roll_state == pixels::RollState::kCrooked;
     const bool first_observation_active =
         !has_advertised_roll_state_[index] && currently_moving;
+    // Only the firmware's own Rolled verdict counts as a roll. OnFace means
+    // the die was handled or nudged but did not move enough to be a roll, so
+    // it is treated as activity (below) but never added to the aggregate.
     const bool completed_roll =
-        (advertisement.roll_state == pixels::RollState::kRolled &&
-         ((has_advertised_roll_state_[index] &&
-           previous_state != pixels::RollState::kRolled) ||
-          settled_face_changed)) ||
-        (advertisement.roll_state == pixels::RollState::kOnFace &&
-         (previous_state_was_moving || settled_face_changed));
+        advertisement.roll_state == pixels::RollState::kRolled &&
+        ((has_advertised_roll_state_[index] &&
+          previous_state != pixels::RollState::kRolled) ||
+         settled_face_changed);
     const bool physically_active =
         advertisement.roll_state != pixels::RollState::kUnknown &&
         (first_observation_active || currently_moving ||

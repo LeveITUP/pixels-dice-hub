@@ -149,6 +149,9 @@ Face conversion follows the official type rules:
 - Repeated advertisements for the same roll do not create duplicate events.
 - `Handling`, `Rolling`, and `Crooked` update status decoration but do not
   replace the last valid roll.
+- `OnFace` (the die was moved but not enough for the firmware to call it a
+  roll) updates the displayed face and activity time but is never counted
+  toward the aggregate, history, or calculator.
 - A paired die is shown as offline after two minutes without an advertisement;
   its registration and last completed value remain visible.
 - Every completed roll from a registered die is added to the current aggregate
@@ -331,8 +334,8 @@ Planned entities:
 - Keeps the aggregate visible in every dashboard layout.
 - Cycles sum, high, and low from the aggregate control.
 - Correctly handles D10, D00, and D6 Fudge values.
-- Does not count handling, rolling, crooked, malformed, or duplicate packets
-  as completed rolls.
+- Does not count handling, rolling, crooked, on-face, malformed, or duplicate
+  packets as completed rolls.
 - Exposes equivalent state and controls to Home Assistant.
 - Continues receiving all eight dice during normal Wi-Fi/API activity.
 - Builds shared application code for each concrete board target without

@@ -107,7 +107,7 @@ struct PendingAdvertisement {
   bool logged = false;
 };
 
-std::array<PendingAdvertisement, 16> pending;
+std::array<PendingAdvertisement, 24> pending;
 
 uint16_t ReadLe16(const uint8_t *source) {
   return static_cast<uint16_t>(source[0]) |
@@ -600,26 +600,30 @@ void HandleNotification(const uint8_t *data, std::size_t length) {
   }
 }
 
-PendingAdvertisement *FindPending(const ble_addr_t &address, uint64_t now_ms) {
-  PendingAdvertisement *oldest = &pending[0];
+PendingAdvertisement *FindPending(const ble_addr_t &address, uint64_t now_ms,
+                                  bool allow_create) {
+  PendingAdvertisement *victim = &pending[0];
   for (auto &entry : pending) {
     if (entry.used && entry.address.type == address.type &&
         std::memcmp(entry.address.val, address.val, sizeof(address.val)) == 0) {
       return &entry;
     }
     if (!entry.used) {
-      oldest = &entry;
+      victim = &entry;
       break;
     }
-    if (entry.last_seen_ms < oldest->last_seen_ms) {
-      oldest = &entry;
+    if (entry.last_seen_ms < victim->last_seen_ms) {
+      victim = &entry;
     }
   }
-  *oldest = {};
-  oldest->used = true;
-  oldest->address = address;
-  oldest->last_seen_ms = now_ms;
-  return oldest;
+  if (!allow_create) {
+    return nullptr;
+  }
+  *victim = {};
+  victim->used = true;
+  victim->address = address;
+  victim->last_seen_ms = now_ms;
+  return victim;
 }
 
 int GapEvent(ble_gap_event *event, void *) {
@@ -630,7 +634,14 @@ int GapEvent(ble_gap_event *event, void *) {
             &fragment)) {
       const uint64_t now_ms =
           static_cast<uint64_t>(esp_timer_get_time() / 1000);
-      PendingAdvertisement *entry = FindPending(event->disc.addr, now_ms);
+      // A status-only fragment from an address we have not yet tied to a
+      // Pixel ID cannot be attributed to a die, so do not let it consume a
+      // table slot; only fragments carrying the Pixels service data do.
+      PendingAdvertisement *entry =
+          FindPending(event->disc.addr, now_ms, fragment.has_identity);
+      if (entry == nullptr) {
+        return 0;
+      }
       pixels::MergeAdvertisement(fragment, &entry->data);
       entry->last_seen_ms = now_ms;
       if (entry->data.has_identity && entry->data.has_status) {
