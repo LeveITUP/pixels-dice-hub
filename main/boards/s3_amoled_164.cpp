@@ -174,7 +174,7 @@ void ReadTouch(lv_indev_t *, lv_indev_data_t *data) {
 
 esp_err_t InitLvgl(Hardware *hardware) {
   lvgl_port_cfg_t lvgl_config = ESP_LVGL_PORT_INIT_CONFIG();
-  lvgl_config.task_stack = 8192;
+  lvgl_config.task_stack = 16384;
   lvgl_config.task_max_sleep_ms = 20;
   ESP_RETURN_ON_ERROR(lvgl_port_init(&lvgl_config), kTag,
                       "Unable to initialize LVGL");

@@ -695,16 +695,20 @@ void UpdateStatsStatus(const Die *die) {
   lv_label_set_text(stats_status_label, status);
 }
 
-void BuildHistory(uint32_t pixel_id, uint64_t now_ms) {
-  const Snapshot snapshot = model->GetSnapshot(now_ms);
-  const Die *selected = nullptr;
+const Die *FindSnapshotDie(const Snapshot &snapshot, uint32_t pixel_id) {
   for (std::size_t i = 0; i < snapshot.dice_count; ++i) {
     if (snapshot.dice[i].pixel_id == pixel_id) {
-      selected = &snapshot.dice[i];
-      break;
+      return &snapshot.dice[i];
     }
   }
-  const RollHistory history = model->GetRollHistory(pixel_id);
+  return nullptr;
+}
+
+// Snapshot and RollHistory are several KB each; callers pass the copies they
+// already hold so this never stacks a second set inside the LVGL task.
+void BuildHistory(uint32_t pixel_id, const Snapshot &snapshot,
+                  const RollHistory &history, uint64_t now_ms) {
+  const Die *selected = FindSnapshotDie(snapshot, pixel_id);
   rendered_history_count = history.count;
   rendered_history_timestamp =
       history.count == 0 ? 0 : history.events[0].timestamp_ms;
@@ -772,7 +776,7 @@ void BuildHistory(uint32_t pixel_id, uint64_t now_ms) {
     lv_obj_set_height(row, Scale(36));
     StyleCard(row, kButton);
 
-    char number[8];
+    char number[16];
     std::snprintf(number, sizeof(number), "#%u",
                   static_cast<unsigned>(i + 1));
     lv_obj_t *index =
@@ -794,15 +798,8 @@ void BuildHistory(uint32_t pixel_id, uint64_t now_ms) {
   }
 }
 
-void BuildStats(uint32_t pixel_id, uint64_t now_ms) {
-  const Snapshot snapshot = model->GetSnapshot(now_ms);
-  const Die *selected = nullptr;
-  for (std::size_t i = 0; i < snapshot.dice_count; ++i) {
-    if (snapshot.dice[i].pixel_id == pixel_id) {
-      selected = &snapshot.dice[i];
-      break;
-    }
-  }
+void BuildStats(uint32_t pixel_id, const Snapshot &snapshot) {
+  const Die *selected = FindSnapshotDie(snapshot, pixel_id);
 
   stats_status_label = nullptr;
   lv_obj_clean(stats_page);
@@ -851,8 +848,11 @@ void OpenStats(lv_event_t *) {
     return;
   }
   RefreshDieInfo(history_pixel_id);
-  BuildStats(history_pixel_id,
-             static_cast<uint64_t>(esp_timer_get_time() / 1000));
+  {
+    const Snapshot snapshot = model->GetSnapshot(
+        static_cast<uint64_t>(esp_timer_get_time() / 1000));
+    BuildStats(history_pixel_id, snapshot);
+  }
   lv_obj_remove_flag(stats_page, LV_OBJ_FLAG_HIDDEN);
   lv_obj_move_foreground(stats_page);
 }
@@ -861,9 +861,13 @@ void OpenHistory(lv_event_t *event) {
   history_pixel_id = static_cast<uint32_t>(
       reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
   BlinkDie(history_pixel_id);
-  BuildHistory(
-      history_pixel_id,
-      static_cast<uint64_t>(esp_timer_get_time() / 1000));
+  {
+    const uint64_t now_ms =
+        static_cast<uint64_t>(esp_timer_get_time() / 1000);
+    const Snapshot snapshot = model->GetSnapshot(now_ms);
+    const RollHistory history = model->GetRollHistory(history_pixel_id);
+    BuildHistory(history_pixel_id, snapshot, history, now_ms);
+  }
   lv_obj_remove_flag(history_page, LV_OBJ_FLAG_HIDDEN);
   lv_obj_move_foreground(history_page);
 }
@@ -1720,18 +1724,11 @@ void UiTimer(lv_timer_t *) {
         history.count == 0 ? 0 : history.events[0].timestamp_ms;
     if (history.count != rendered_history_count ||
         newest_timestamp != rendered_history_timestamp) {
-      BuildHistory(history_pixel_id, now_ms);
+      BuildHistory(history_pixel_id, snapshot, history, now_ms);
     }
   }
   if (!lv_obj_has_flag(stats_page, LV_OBJ_FLAG_HIDDEN)) {
-    const Die *selected = nullptr;
-    for (std::size_t i = 0; i < snapshot.dice_count; ++i) {
-      if (snapshot.dice[i].pixel_id == history_pixel_id) {
-        selected = &snapshot.dice[i];
-        break;
-      }
-    }
-    UpdateStatsStatus(selected);
+    UpdateStatsStatus(FindSnapshotDie(snapshot, history_pixel_id));
   }
   if (!lv_obj_has_flag(calculator_page, LV_OBJ_FLAG_HIDDEN) &&
       snapshot.revision != rendered_calculator_revision) {
