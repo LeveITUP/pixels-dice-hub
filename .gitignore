@@ -29,3 +29,4 @@ __pycache__/
 # Docs site
 /docs/manual/public/
 /docs/manual/.cf_account_id
+/docs/manual/static/firmware/

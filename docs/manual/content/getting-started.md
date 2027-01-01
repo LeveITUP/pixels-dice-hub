@@ -6,6 +6,9 @@ weight = 1
 
 # Getting started
 
+If your board does not have the firmware on it yet, see [Flash firmware](/flash/)
+first — it can be done from a Chrome or Edge browser in about a minute.
+
 ## Power on and wake
 
 The hub runs from USB-C or from its internal battery.

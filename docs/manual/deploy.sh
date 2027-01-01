@@ -38,6 +38,11 @@ else
     exit 1
 fi
 
+# Package firmware images for the browser flasher (skips boards without a build)
+echo ""
+echo "Packaging firmware..."
+../../tools/package-firmware.sh
+
 # Build the site (fresh output so deleted pages don't linger locally)
 echo ""
 echo "Building documentation..."
@@ -66,6 +71,7 @@ find -L . -type f ! -path "./.*" -print0 | while IFS= read -r -d '' FILE; do
         *.ico)  CONTENT_TYPE="image/x-icon" ;;
         *.webp) CONTENT_TYPE="image/webp" ;;
         *.pdf)  CONTENT_TYPE="application/pdf" ;;
+        *.bin)  CONTENT_TYPE="application/octet-stream" ;;
         *.woff2) CONTENT_TYPE="font/woff2" ;;
         *.woff) CONTENT_TYPE="font/woff" ;;
         *)      CONTENT_TYPE="application/octet-stream" ;;

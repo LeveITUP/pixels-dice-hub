@@ -19,6 +19,7 @@ repo = "https://github.com/LeveITUP/pixels-dice-hub"
 title = "Basics"
 items = [
   { title = "Overview", path = "/" },
+  { title = "Flash firmware", path = "/flash/" },
   { title = "Getting started", path = "/getting-started/" },
   { title = "Pairing dice", path = "/pairing/" },
   { title = "The dashboard", path = "/dashboard/" },

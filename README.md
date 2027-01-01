@@ -83,6 +83,15 @@ screen, lives in [docs/manual/pixels-dice-hub-manual.pdf](docs/manual/pixels-dic
 <https://pixelshub.levelitup.tech>, built with Zola from `docs/manual/content/`;
 see [docs/manual/README.md](docs/manual/README.md) for building and deploying it.
 
+### Flashing without a toolchain
+
+Pre-built images for every board profile can be installed from a Chromium
+browser at <https://pixelshub.levelitup.tech/flash/> (ESP Web Tools over Web
+Serial), or downloaded as a single merged `.bin` for `esptool`.
+`tools/package-firmware.sh` collects the images from the build directories
+into `docs/manual/static/firmware/` and writes the manifests; `deploy.sh` runs
+it automatically.
+
 ## Planning artifacts
 
 - [Project plan](docs/project-plan.md)

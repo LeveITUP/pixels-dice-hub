@@ -1,0 +1,34 @@
+{% extends "page.html" %}
+{% block head_extra %}
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<script>
+  // Fill in the version/build date from the packaged manifests and show a
+  // fallback when the browser has no Web Serial support.
+  document.addEventListener('DOMContentLoaded', async () => {
+    const supported = 'serial' in navigator;
+    document.body.classList.toggle('no-webserial', !supported);
+    try {
+      const response = await fetch('/firmware/index.json', { cache: 'no-cache' });
+      if (response.ok) {
+        const info = await response.json();
+        for (const el of document.querySelectorAll('[data-fw-version]')) el.textContent = info.version;
+        for (const el of document.querySelectorAll('[data-fw-built]')) el.textContent = new Date(info.built).toLocaleDateString();
+      }
+    } catch (_) { /* leave placeholders */ }
+  });
+</script>
+<style>
+  .flash-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 1.3em 0; }
+  .flash-board { border: 1px solid var(--rule-2); background: var(--paper-2); padding: 16px 18px; border-radius: 2px; display: flex; flex-direction: column; gap: 8px; }
+  .flash-board h3 { margin: 0; font-size: 1.1em; }
+  .flash-board p { margin: 0; font-size: .9em; color: var(--ink-2); }
+  .flash-board .spacer { flex: 1; }
+  .flash-board .files { font-size: .8em; color: var(--muted); }
+  esp-web-install-button { --esp-tools-button-color: var(--plum); --esp-tools-button-text-color: #fff; --esp-tools-button-border-radius: 2px; }
+  esp-web-install-button button { font: inherit; }
+  .flash-unsupported { display: none; border-left: 4px solid var(--amber); background: var(--amber-wash); padding: .8em 1em; margin: 1em 0; }
+  body.no-webserial .flash-unsupported { display: block; }
+  body.no-webserial esp-web-install-button { display: none; }
+  .fw-meta { font-size: .9em; color: var(--muted); font-style: italic; }
+</style>
+{% endblock %}
