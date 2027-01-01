@@ -327,6 +327,15 @@ lv_obj_t *MakeLabel(lv_obj_t *parent, const char *text, const lv_font_t *font,
   return label;
 }
 
+// Every tappable button gets a generous invisible hit margin. Fingers pressed
+// against the bezel land a few pixels outside the drawn edge/bottom buttons,
+// and LVGL only fires CLICKED if press and release both hit the object.
+lv_obj_t *MakeButton(lv_obj_t *parent) {
+  lv_obj_t *button = lv_button_create(parent);
+  lv_obj_set_ext_click_area(button, Scale(12));
+  return button;
+}
+
 lv_obj_t *MakeMenuLabel(lv_obj_t *parent, const char *text,
                         const lv_font_t *font, uint32_t color) {
   lv_obj_t *label = lv_label_create(parent);
@@ -378,7 +387,7 @@ void ModeSelected(lv_event_t *event) {
 
 void AddModeOption(lv_obj_t *page, int y, const char *label,
                    uintptr_t selection, bool selected) {
-  lv_obj_t *button = lv_button_create(page);
+  lv_obj_t *button = MakeButton(page);
   lv_obj_set_size(button, lv_pct(100), Scale(42));
   lv_obj_set_pos(button, 0, y);
   lv_obj_set_style_bg_color(button, Color(selected ? kAccent : kPanel), 0);
@@ -402,7 +411,7 @@ void BuildModePage() {
   lv_obj_t *title =
       MakeMenuLabel(mode_page, "ROLL MODE", &lv_font_montserrat_14, kText);
   lv_obj_set_pos(title, Scale(2), Scale(6));
-  lv_obj_t *back = lv_button_create(mode_page);
+  lv_obj_t *back = MakeButton(mode_page);
   lv_obj_set_size(back, Scale(64), Scale(34));
   lv_obj_align(back, LV_ALIGN_TOP_RIGHT, 0, 0);
   lv_obj_set_style_bg_color(back, Color(kButton), 0);
@@ -516,14 +525,14 @@ void OpenResetDialog(lv_event_t *) {
   const int button_width =
       std::max(static_cast<int>(lv_obj_get_content_width(reset_dialog) - Scale(10)) / 2,
                Scale(60));
-  lv_obj_t *cancel = lv_button_create(reset_dialog);
+  lv_obj_t *cancel = MakeButton(reset_dialog);
   lv_obj_set_size(cancel, button_width, Scale(40));
   lv_obj_align(cancel, LV_ALIGN_BOTTOM_LEFT, 0, -Scale(20));
   lv_obj_set_style_bg_color(cancel, Color(kButton), 0);
   lv_obj_add_event_cb(cancel, CloseResetDialog, LV_EVENT_CLICKED, nullptr);
   lv_obj_center(MakeMenuLabel(cancel, "CANCEL", &lv_font_montserrat_12, kOnAccent));
 
-  lv_obj_t *confirm = lv_button_create(reset_dialog);
+  lv_obj_t *confirm = MakeButton(reset_dialog);
   lv_obj_set_size(confirm, button_width, Scale(40));
   lv_obj_align(confirm, LV_ALIGN_BOTTOM_RIGHT, 0, -Scale(20));
   lv_obj_set_style_bg_color(confirm, Color(kDangerBg), 0);
@@ -730,7 +739,7 @@ void BuildHistory(uint32_t pixel_id, const Snapshot &snapshot,
                            Scale(48)));
   lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
 
-  lv_obj_t *done = lv_button_create(history_page);
+  lv_obj_t *done = MakeButton(history_page);
   lv_obj_set_size(done, Scale(60), Scale(34));
   lv_obj_align(done, LV_ALIGN_TOP_RIGHT, 0, -Scale(2));
   lv_obj_set_style_bg_color(done, Color(kAccent), 0);
@@ -739,7 +748,7 @@ void BuildHistory(uint32_t pixel_id, const Snapshot &snapshot,
       MakeMenuLabel(done, "BACK", &lv_font_montserrat_12, kOnAccent);
   lv_obj_center(done_label);
 
-  lv_obj_t *info = lv_button_create(history_page);
+  lv_obj_t *info = MakeButton(history_page);
   lv_obj_set_size(info, Scale(60), Scale(34));
   lv_obj_align(info, LV_ALIGN_TOP_RIGHT, -Scale(64), -Scale(2));
   lv_obj_set_style_bg_color(info, Color(kButton), 0);
@@ -809,7 +818,7 @@ void BuildStats(uint32_t pixel_id, const Snapshot &snapshot) {
       MakeMenuLabel(stats_page, "DIE INFO", &lv_font_montserrat_14, kText);
   lv_obj_align(title, LV_ALIGN_TOP_LEFT, Scale(2), Scale(2));
 
-  lv_obj_t *back = lv_button_create(stats_page);
+  lv_obj_t *back = MakeButton(stats_page);
   lv_obj_set_size(back, Scale(64), Scale(34));
   lv_obj_align(back, LV_ALIGN_TOP_RIGHT, 0, -Scale(2));
   lv_obj_set_style_bg_color(back, Color(kAccent), 0);
@@ -833,7 +842,7 @@ void BuildStats(uint32_t pixel_id, const Snapshot &snapshot) {
   lv_label_set_long_mode(stats_status_label, LV_LABEL_LONG_WRAP);
   UpdateStatsStatus(selected);
 
-  lv_obj_t *unpair = lv_button_create(stats_page);
+  lv_obj_t *unpair = MakeButton(stats_page);
   lv_obj_set_size(unpair, lv_pct(100), Scale(42));
   lv_obj_align(unpair, LV_ALIGN_BOTTOM_MID, 0, 0);
   lv_obj_set_style_bg_color(unpair, Color(kDangerBg), 0);
@@ -920,7 +929,7 @@ void BuildSettings() {
       MakeMenuLabel(settings_page, "SETTINGS", &lv_font_montserrat_14, kText);
   lv_obj_align(title, LV_ALIGN_TOP_LEFT, Scale(2), Scale(2));
   FitPageTitle(title, settings_page, Scale(64));
-  lv_obj_t *done = lv_button_create(settings_page);
+  lv_obj_t *done = MakeButton(settings_page);
   lv_obj_set_size(done, Scale(64), Scale(34));
   lv_obj_align(done, LV_ALIGN_TOP_RIGHT, 0, -Scale(2));
   lv_obj_set_style_bg_color(done, Color(kAccent), 0);
@@ -938,7 +947,7 @@ void BuildSettings() {
   int list_top = Scale(38);
   auto add_setting = [&](uint32_t background, lv_event_cb_t handler,
                      const char *text) {
-    lv_obj_t *row = lv_button_create(settings_page);
+    lv_obj_t *row = MakeButton(settings_page);
     lv_obj_set_size(row, lv_pct(100), Scale(kRowHeight));
     lv_obj_set_pos(row, 0, list_top);
     lv_obj_set_style_bg_color(row, Color(background), 0);
@@ -1015,7 +1024,7 @@ void BuildDicePage(const Snapshot &snapshot) {
       MakeMenuLabel(dice_page, "PAIR DICE", &lv_font_montserrat_14, kText);
   lv_obj_align(title, LV_ALIGN_TOP_LEFT, Scale(2), Scale(2));
   FitPageTitle(title, dice_page, Scale(64));
-  lv_obj_t *back = lv_button_create(dice_page);
+  lv_obj_t *back = MakeButton(dice_page);
   lv_obj_set_size(back, Scale(64), Scale(34));
   lv_obj_align(back, LV_ALIGN_TOP_RIGHT, 0, -Scale(2));
   lv_obj_set_style_bg_color(back, Color(kButton), 0);
@@ -1069,7 +1078,7 @@ void BuildDicePage(const Snapshot &snapshot) {
         lv_font_get_line_height(lv_obj_get_style_text_font(info, LV_PART_MAIN)));
     lv_obj_align(info, LV_ALIGN_BOTTOM_LEFT, 0, 0);
 
-    lv_obj_t *button = lv_button_create(row);
+    lv_obj_t *button = MakeButton(row);
     lv_obj_set_size(button, Scale(64), Scale(34));
     lv_obj_align(button, LV_ALIGN_RIGHT_MID, 0, 0);
     lv_obj_set_style_bg_color(button, Color(paired ? kButton : kAccent), 0);
@@ -1125,7 +1134,7 @@ void AddCalculatorControl(lv_obj_t *parent, int y, const char *label,
   lv_obj_set_pos(caption, Scale(2), y + Scale(10));
 
   if (!toggle) {
-    lv_obj_t *minus = lv_button_create(parent);
+    lv_obj_t *minus = MakeButton(parent);
     lv_obj_set_size(minus, Scale(34), Scale(32));
     lv_obj_set_pos(minus, width - Scale(108), y);
     lv_obj_set_style_bg_color(minus, Color(kButton), 0);
@@ -1138,7 +1147,7 @@ void AddCalculatorControl(lv_obj_t *parent, int y, const char *label,
     lv_obj_center(minus_label);
   }
 
-  lv_obj_t *value_button = lv_button_create(parent);
+  lv_obj_t *value_button = MakeButton(parent);
   lv_obj_set_size(value_button, Scale(toggle ? 72 : 34), Scale(32));
   lv_obj_set_pos(value_button, width - Scale(toggle ? 74 : 70), y);
   lv_obj_set_style_bg_color(value_button, Color(toggle ? kAccent : kPanel),
@@ -1155,7 +1164,7 @@ void AddCalculatorControl(lv_obj_t *parent, int y, const char *label,
   lv_obj_center(value_label);
 
   if (!toggle) {
-    lv_obj_t *plus = lv_button_create(parent);
+    lv_obj_t *plus = MakeButton(parent);
     lv_obj_set_size(plus, Scale(34), Scale(32));
     lv_obj_set_pos(plus, width - Scale(34), y);
     lv_obj_set_style_bg_color(plus, Color(kButton), 0);
@@ -1185,7 +1194,7 @@ void BuildCalculator() {
                     kText);
   lv_obj_align(title, LV_ALIGN_TOP_LEFT, Scale(2), Scale(2));
   FitPageTitle(title, calculator_page, Scale(64));
-  lv_obj_t *back = lv_button_create(calculator_page);
+  lv_obj_t *back = MakeButton(calculator_page);
   lv_obj_set_size(back, Scale(64), Scale(34));
   lv_obj_align(back, LV_ALIGN_TOP_RIGHT, 0, -Scale(2));
   lv_obj_set_style_bg_color(back, Color(kButton), 0);
@@ -1245,7 +1254,7 @@ void BuildCalculator() {
                          lv_obj_get_content_height(calculator_page) / 2);
       }
 
-      lv_obj_t *again = lv_button_create(calculator_page);
+      lv_obj_t *again = MakeButton(calculator_page);
       lv_obj_set_size(again, lv_pct(100), Scale(40));
       if (landscape) {
         lv_obj_set_pos(again, 0, Scale(184));
@@ -1336,7 +1345,7 @@ void BuildCalculator() {
     lv_label_set_long_mode(error, LV_LABEL_LONG_WRAP);
   }
 
-  lv_obj_t *start = lv_button_create(calculator_page);
+  lv_obj_t *start = MakeButton(calculator_page);
   lv_obj_set_size(start, lv_pct(100), Scale(40));
   if (landscape) {
     lv_obj_set_pos(start, 0, y + Scale(6));
@@ -1819,7 +1828,7 @@ void BuildScreen() {
     BuildHeaderBattery(header_right);
   }
   count_label = MakeLabel(header_right, "0/0", &lv_font_montserrat_12, kMuted);
-  lv_obj_t *pair_button = lv_button_create(header_right);
+  lv_obj_t *pair_button = MakeButton(header_right);
   lv_obj_set_size(pair_button, Scale(42), Scale(26));
   lv_obj_set_style_bg_color(pair_button, Color(kButton), 0);
   lv_obj_add_event_cb(pair_button, OpenSettings, LV_EVENT_CLICKED, nullptr);
@@ -1846,7 +1855,7 @@ void BuildScreen() {
   lv_obj_align(aggregate_mode, LV_ALIGN_TOP_MID, 0, 0);
   aggregate_value = MakeLabel(aggregate, "-", &lv_font_montserrat_32, kOnAccent);
   lv_obj_align(aggregate_value, LV_ALIGN_CENTER, 0, Scale(2));
-  aggregate_clear = lv_button_create(aggregate);
+  aggregate_clear = MakeButton(aggregate);
   lv_obj_set_size(aggregate_clear, Scale(52), Scale(22));
   lv_obj_align(aggregate_clear, LV_ALIGN_BOTTOM_MID, 0, 0);
   lv_obj_set_style_bg_color(aggregate_clear, Color(kDangerBg), 0);

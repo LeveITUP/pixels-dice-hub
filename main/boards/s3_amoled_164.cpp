@@ -150,32 +150,60 @@ void RoundDisplayArea(lv_area_t *area) {
   area->y2 |= 1;
 }
 
+bool last_touch_pressed;
+uint16_t last_touch_x;
+uint16_t last_touch_y;
+uint32_t touch_press_started_ms;
+uint32_t touch_sample_count;
+
 void ReadTouch(lv_indev_t *, lv_indev_data_t *data) {
   uint16_t x = 0;
   uint16_t y = 0;
   bool pressed = false;
+  const uint32_t now_ms = static_cast<uint32_t>(esp_timer_get_time() / 1000);
   const esp_err_t result = s3_amoled_ft3168_read(&x, &y, &pressed);
   if (result != ESP_OK) {
-    data->state = LV_INDEV_STATE_RELEASED;
-    const uint32_t now_ms =
-        static_cast<uint32_t>(esp_timer_get_time() / 1000);
+    // A transient I2C error must not split a press into press/release/press
+    // (which turns a tap into two half-clicks), so hold the previous sample.
+    data->state =
+        last_touch_pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+    data->point.x = last_touch_x;
+    data->point.y = last_touch_y;
     if (now_ms - last_touch_error_ms >= 5000) {
       ESP_LOGW(kTag, "FT3168 read failed: %s", esp_err_to_name(result));
       last_touch_error_ms = now_ms;
     }
     return;
   }
-  data->state = pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
   if (pressed) {
-    data->point.x = std::min<uint16_t>(x, kDisplayWidth - 1);
-    data->point.y = std::min<uint16_t>(y, kDisplayHeight - 1);
+    last_touch_x = std::min<uint16_t>(x, kDisplayWidth - 1);
+    last_touch_y = std::min<uint16_t>(y, kDisplayHeight - 1);
+#if PIXELS_DEV_TOOLS
+    if (!last_touch_pressed) {
+      touch_press_started_ms = now_ms;
+      touch_sample_count = 0;
+      ESP_LOGI(kTag, "touch down raw=(%u,%u)", x, y);
+    }
+    ++touch_sample_count;
+#endif
   }
+#if PIXELS_DEV_TOOLS
+  else if (last_touch_pressed) {
+    ESP_LOGI(kTag, "touch up raw=(%u,%u) held=%lums samples=%lu", x, y,
+             static_cast<unsigned long>(now_ms - touch_press_started_ms),
+             static_cast<unsigned long>(touch_sample_count));
+  }
+#endif
+  last_touch_pressed = pressed;
+  data->state = pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+  data->point.x = last_touch_x;
+  data->point.y = last_touch_y;
 }
 
 esp_err_t InitLvgl(Hardware *hardware) {
   lvgl_port_cfg_t lvgl_config = ESP_LVGL_PORT_INIT_CONFIG();
   lvgl_config.task_stack = 16384;
-  lvgl_config.task_max_sleep_ms = 20;
+  lvgl_config.task_max_sleep_ms = 10;
   ESP_RETURN_ON_ERROR(lvgl_port_init(&lvgl_config), kTag,
                       "Unable to initialize LVGL");
 
@@ -206,6 +234,9 @@ esp_err_t InitLvgl(Hardware *hardware) {
     lv_indev_set_type(input, LV_INDEV_TYPE_POINTER);
     lv_indev_set_display(input, hardware->display);
     lv_indev_set_read_cb(input, ReadTouch);
+    // Quick taps are often only 40-80 ms; the default 33 ms poll gives one
+    // or two samples, so read the controller more often.
+    lv_timer_set_period(lv_indev_get_read_timer(input), 10);
   }
   return ESP_OK;
 }

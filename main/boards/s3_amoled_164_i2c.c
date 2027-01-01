@@ -23,6 +23,21 @@ static esp_err_t read_registers(uint8_t address, uint8_t reg, uint8_t *data,
                                       pdMS_TO_TICKS(20));
 }
 
+// The FT3168 occasionally NACKs a transfer that lands mid-scan; a short
+// back-off and retry recovers it without dropping the sample.
+static esp_err_t read_with_retry(uint8_t address, uint8_t reg, uint8_t *data,
+                                 size_t length) {
+  esp_err_t result = ESP_FAIL;
+  for (int attempt = 0; attempt < 3; ++attempt) {
+    result = read_registers(address, reg, data, length);
+    if (result == ESP_OK) {
+      return result;
+    }
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+  return result;
+}
+
 esp_err_t s3_amoled_i2c_init(void) {
   const i2c_config_t config = {
       .mode = I2C_MODE_MASTER,
@@ -100,6 +115,16 @@ esp_err_t s3_amoled_ft3168_init(void) {
   if (result != ESP_OK) {
     return result;
   }
+  // CTRL (0x86) = 0: never auto-enter monitor mode. In monitor mode the
+  // controller scans slowly and frequently NACKs I2C, so the first short tap
+  // after a few seconds of idle was lost. Explicit sleep still uses monitor
+  // mode via s3_amoled_ft3168_sleep().
+  result = write_register(FT3168_ADDRESS, 0x86, 0x00);
+  if (result != ESP_OK) {
+    return result;
+  }
+  // PERIODACTIVE (0x88): fastest report rate in active mode.
+  (void)write_register(FT3168_ADDRESS, 0x88, 0x04);
   uint8_t chip_id = 0;
   uint8_t power_mode = 0xff;
   if (read_registers(FT3168_ADDRESS, 0xa3, &chip_id, 1) == ESP_OK &&
@@ -116,13 +141,9 @@ esp_err_t s3_amoled_ft3168_read(uint16_t *x, uint16_t *y, bool *pressed) {
   }
 
   uint8_t points = 0;
-  esp_err_t result = read_registers(FT3168_ADDRESS, 0x02, &points, 1);
+  esp_err_t result = read_with_retry(FT3168_ADDRESS, 0x02, &points, 1);
   if (result != ESP_OK) {
-    vTaskDelay(pdMS_TO_TICKS(1));
-    result = read_registers(FT3168_ADDRESS, 0x02, &points, 1);
-    if (result != ESP_OK) {
-      return result;
-    }
+    return result;
   }
   *pressed = points != 0;
   if (!*pressed) {
@@ -130,16 +151,18 @@ esp_err_t s3_amoled_ft3168_read(uint16_t *x, uint16_t *y, bool *pressed) {
   }
 
   uint8_t raw[4] = {0};
-  result = read_registers(FT3168_ADDRESS, 0x03, raw, sizeof(raw));
+  result = read_with_retry(FT3168_ADDRESS, 0x03, raw, sizeof(raw));
   if (result != ESP_OK) {
-    vTaskDelay(pdMS_TO_TICKS(1));
-    result = read_registers(FT3168_ADDRESS, 0x03, raw, sizeof(raw));
-    if (result != ESP_OK) {
-      return result;
-    }
+    return result;
   }
   *x = (uint16_t)(((raw[0] & 0x0fU) << 8U) | raw[1]);
   *y = (uint16_t)(((raw[2] & 0x0fU) << 8U) | raw[3]);
+  // Event flag 3 means "no event"; together with an exact (0,0) point it is
+  // the garbage the controller returns while waking, not a real finger.
+  const uint8_t event = raw[0] >> 6U;
+  if (event == 3U || (*x == 0 && *y == 0)) {
+    *pressed = false;
+  }
   return ESP_OK;
 }
 
